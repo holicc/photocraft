@@ -9,6 +9,11 @@ workspace = true
 
 # The painting commands of the engine (photocraft#15710): brushes, erasers, retouching, fills,
 # gradients, red eye, samplers, stamps and the Move tool's picking. Built on photocraft-engine-core.
+[features]
+# Fork (PhotoCull collage): only the command tables and hooks a collage renderer uses, so the
+# linker can drop the rest. Not additive: never on in the app; photocraft-engine forwards it.
+lite = ["photocraft-engine-core/lite"]
+
 [dependencies]
 photocraft-engine-core = { workspace = true }
 craft-cms = { workspace = true }

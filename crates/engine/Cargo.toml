@@ -13,6 +13,9 @@ workspace = true
 path = "src/facade.rs"
 
 [features]
+# Fork (PhotoCull collage): only the command tables and hooks a collage renderer uses, so the
+# linker can drop the rest. Not additive: never on in the app; photocraft-engine forwards it.
+lite = ["photocraft-engine-core/lite", "photocraft-engine-paint/lite", "photocraft-engine-vector/lite"]
 # Real-file corpus tests (opt-in; `cargo xtask test-corpus`). Fail when the corpus is missing.
 corpus = ["photocraft-engine-vector/corpus"]
 

@@ -4,6 +4,9 @@
 //!
 //! Built on [`photocraft_engine_core`]; [`install`] installs core's commands and this crate's, and
 //! [`session`] makes a session after it. Apps use `photocraft-engine`, which installs every engine crate.
+// Fork (PhotoCull collage): with `lite` the unregistered commands' code stays compiled but unused;
+// the linker drops it. Their dead-code warnings are expected there, not a defect to chase.
+#![cfg_attr(feature = "lite", allow(dead_code, unused_imports))]
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 

@@ -12,20 +12,20 @@ use crate::{Result, Session};
 /// (`crates/engine/src/install/command_ids.txt`).
 const TABLES: &[Table] = &[
     ("paint::edit_menu", crate::cmd::table::paint::edit_menu::specs),
-    ("paint::stroke", crate::cmd::table::paint::stroke::specs),
-    ("brush_cmds", crate::brush_cmds::specs),
-    ("eraser_cmds", crate::eraser_cmds::specs),
-    ("retouch_cmds", crate::retouch_cmds::specs),
-    ("adjustment_brush_cmds", crate::adjustment_brush_cmds::specs),
-    ("selection_brush_cmds", crate::selection_brush_cmds::specs),
-    ("redeye_cmds", crate::redeye_cmds::specs),
-    ("paint_cmds", crate::paint_cmds::specs),
-    ("fill_key_cmds", crate::fill_key_cmds::specs),
-    ("face_cmds", crate::face_cmds::specs),
-    ("sampler_cmds", crate::sampler_cmds::specs),
-    ("brush_key_cmds", crate::brush_key_cmds::specs),
-    ("stamp_cmds", crate::stamp_cmds::specs),
-    ("pick_cmds", crate::pick_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("paint::stroke", crate::cmd::table::paint::stroke::specs),
+    #[cfg(not(feature = "lite"))] ("brush_cmds", crate::brush_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("eraser_cmds", crate::eraser_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("retouch_cmds", crate::retouch_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("adjustment_brush_cmds", crate::adjustment_brush_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("selection_brush_cmds", crate::selection_brush_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("redeye_cmds", crate::redeye_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("paint_cmds", crate::paint_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("fill_key_cmds", crate::fill_key_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("face_cmds", crate::face_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("sampler_cmds", crate::sampler_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("brush_key_cmds", crate::brush_key_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("stamp_cmds", crate::stamp_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("pick_cmds", crate::pick_cmds::specs),
 ];
 
 /// This crate's commands whose doc does not yet name every key they read (the engine's own tests
@@ -64,10 +64,13 @@ pub fn command_tables() -> &'static [Table] {
 /// crates' `register`s run in doesn't change what they do.
 pub fn register(install: &mut Install) {
     install.incomplete.push(INCOMPLETE);
+    #[cfg_attr(feature = "lite", allow(unused_variables))]
     let hooks = &mut install.hooks;
+    #[cfg(not(feature = "lite"))]
     hooks.coalesce_journal.push(crate::brush_cmds::coalesce_journal);
     // Refuse eraser and Patch targets at admission so an invalid stroke leaves a floating selection in place.
     // The Gradient's Indexed Color (#17536) and RGB 32-bit mode (#17531) refusals are checked there too, for the same reason.
+    #[cfg(not(feature = "lite"))]
     hooks.admit.push(|s, id, params| {
         // The Red Eye tool's refusals (a mask or channel target, an adjustment layer, several selected
         // layers), likewise (#12574).

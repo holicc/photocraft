@@ -24,99 +24,99 @@ const TABLES: &[Table] = &[
     ("model::layer_menu", crate::cmd::table::model::layer_menu::specs_before_gradient),
     ("store::layer_menu", crate::cmd::table::store::layer_menu::specs),
     ("model::layer_menu", crate::cmd::table::model::layer_menu::specs_after_gradient),
-    ("model::image_menu", crate::cmd::table::model::image_menu::specs),
-    ("image::image_menu", crate::cmd::table::image::image_menu::specs),
-    ("core::tools", crate::cmd::table::core::tools::specs),
+    #[cfg(not(feature = "lite"))] ("model::image_menu", crate::cmd::table::model::image_menu::specs),
+    #[cfg(not(feature = "lite"))] ("image::image_menu", crate::cmd::table::image::image_menu::specs),
+    #[cfg(not(feature = "lite"))] ("core::tools", crate::cmd::table::core::tools::specs),
     ("core::queries", crate::cmd::table::core::queries::specs),
-    ("image::adjustments", crate::cmd::table::image::adjustments::specs),
+    #[cfg(not(feature = "lite"))] ("image::adjustments", crate::cmd::table::image::adjustments::specs),
     ("layer_style", crate::layer_style::specs),
-    ("contour_lib_cmds", crate::contour_lib_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("contour_lib_cmds", crate::contour_lib_cmds::specs),
     ("layer_list_cmds", crate::layer_list_cmds::specs),
     ("filters", crate::filters::specs),
-    ("filters_ext", crate::filters_ext::specs),
-    ("color_to_alpha_cmds", crate::color_to_alpha_cmds::specs),
-    ("gallery_cmds", crate::gallery_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("filters_ext", crate::filters_ext::specs),
+    #[cfg(not(feature = "lite"))] ("color_to_alpha_cmds", crate::color_to_alpha_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("gallery_cmds", crate::gallery_cmds::specs),
     ("gradient_fill_cmds", crate::gradient_fill_cmds::specs),
     ("solid_fill_cmds", crate::solid_fill_cmds::specs),
-    ("pattern_fill_cmds", crate::pattern_fill_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("pattern_fill_cmds", crate::pattern_fill_cmds::specs),
     ("type_cmds", crate::type_cmds::specs),
     ("transform_cmds", crate::transform_cmds::specs),
-    ("float_cmds", crate::float_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("float_cmds", crate::float_cmds::specs),
     ("vector_cmds", crate::vector_cmds::specs),
-    ("smartselect_cmds", crate::smartselect_cmds::specs),
-    ("cutout_cmds", crate::cutout_cmds::specs),
-    ("symmetry_cmds", crate::symmetry_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("smartselect_cmds", crate::smartselect_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("cutout_cmds", crate::cutout_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("symmetry_cmds", crate::symmetry_cmds::specs),
     ("edit_cmds", crate::edit_cmds::specs),
-    ("color_cmds", crate::color_cmds::specs),
-    ("brush_preset_cmds", crate::brush_preset_cmds::specs),
-    ("preset_import_cmds", crate::preset_import_cmds::specs),
-    ("style_asl_cmds", crate::style_asl_cmds::specs),
-    ("atn_cmds", crate::atn_cmds::specs),
-    ("actions_edit_cmds", crate::actions_edit_cmds::specs),
-    ("swatch_cmds", crate::swatch_cmds::specs),
-    ("image_cmds", crate::image_cmds::specs),
-    ("perspective_crop_cmds", crate::perspective_crop_cmds::specs),
-    ("selection_cmds", crate::selection_cmds::specs),
-    ("magnetic_cmds", crate::magnetic_cmds::specs),
-    ("select_extra_cmds", crate::select_extra_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("color_cmds", crate::color_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("brush_preset_cmds", crate::brush_preset_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("preset_import_cmds", crate::preset_import_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("style_asl_cmds", crate::style_asl_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("atn_cmds", crate::atn_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("actions_edit_cmds", crate::actions_edit_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("swatch_cmds", crate::swatch_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("image_cmds", crate::image_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("perspective_crop_cmds", crate::perspective_crop_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("selection_cmds", crate::selection_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("magnetic_cmds", crate::magnetic_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("select_extra_cmds", crate::select_extra_cmds::specs),
     ("extra_cmds", crate::extra_cmds::specs),
-    ("background_cmds", crate::background_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("background_cmds", crate::background_cmds::specs),
     ("file_cmds", crate::file_cmds::specs),
-    ("exr_cmds", crate::exr_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("exr_cmds", crate::exr_cmds::specs),
     ("type_extra_cmds", crate::type_extra_cmds::specs),
-    ("type_spell_cmds", crate::type_spell_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("type_spell_cmds", crate::type_spell_cmds::specs),
     ("type_edit_steps", crate::type_edit_steps::specs),
     ("smart_cmds", crate::smart_cmds::specs),
     ("layer_multi_cmds", crate::layer_multi_cmds::specs),
     ("layer_copy_cmds", crate::layer_copy_cmds::specs),
     ("prefs", crate::prefs::specs),
     ("edit_menu_cmds", crate::edit_menu_cmds::specs),
-    ("sample_cmds", crate::sample_cmds::specs),
-    ("photo_cmds", crate::photo_cmds::specs),
-    ("lens_cmds", crate::lens_cmds::specs),
-    ("vp_cmds", crate::vp_cmds::specs),
-    ("channel_cmds", crate::channel_cmds::specs),
-    ("adjust_cmds", crate::adjust_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("sample_cmds", crate::sample_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("photo_cmds", crate::photo_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("lens_cmds", crate::lens_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("vp_cmds", crate::vp_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("channel_cmds", crate::channel_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("adjust_cmds", crate::adjust_cmds::specs),
     ("layer_menu_cmds", crate::layer_menu_cmds::specs),
-    ("layer_label_cmds", crate::layer_label_cmds::specs),
-    ("mode_cmds", crate::mode_cmds::specs),
-    ("multichannel_cmds", crate::multichannel_cmds::specs),
-    ("pattern_cmds", crate::pattern_cmds::specs),
-    ("warp_cmds", crate::warp_cmds::specs),
-    ("artboard_cmds", crate::artboard_cmds::specs),
-    ("distort_cmds", crate::distort_cmds::specs),
-    ("analysis_cmds", crate::analysis_cmds::specs),
-    ("font_library_cmds", crate::font_library_cmds::specs),
-    ("history_cmds", crate::history_cmds::specs),
-    ("history_options_cmds", crate::history_options_cmds::specs),
-    ("history_menu_cmds", crate::history_menu_cmds::specs),
-    ("history_source_cmds", crate::history_source_cmds::specs),
-    ("history_select_cmds", crate::history_select_cmds::specs),
-    ("proof_sim", crate::proof_sim::specs),
+    #[cfg(not(feature = "lite"))] ("layer_label_cmds", crate::layer_label_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("mode_cmds", crate::mode_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("multichannel_cmds", crate::multichannel_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("pattern_cmds", crate::pattern_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("warp_cmds", crate::warp_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("artboard_cmds", crate::artboard_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("distort_cmds", crate::distort_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("analysis_cmds", crate::analysis_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("font_library_cmds", crate::font_library_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("history_cmds", crate::history_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("history_options_cmds", crate::history_options_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("history_menu_cmds", crate::history_menu_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("history_source_cmds", crate::history_source_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("history_select_cmds", crate::history_select_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("proof_sim", crate::proof_sim::specs),
     ("presets", crate::presets::specs),
     ("document_preset_cmds", crate::document_preset_cmds::specs),
-    ("export_preset_cmds", crate::export_preset_cmds::specs),
-    ("render_cmds", crate::render_cmds::specs),
-    ("slice_cmds", crate::slice_cmds::specs),
-    ("web_cmds", crate::web_cmds::specs),
-    ("automate_cmds", crate::automate_cmds::specs),
-    ("print_cmds", crate::print_cmds::specs),
-    ("installed_profiles", crate::installed_profiles::specs),
-    ("layer_nav_cmds", crate::layer_nav_cmds::specs),
-    ("frame_cmds", crate::frame_cmds::specs),
-    ("migrate_cmds", crate::migrate_cmds::specs),
-    ("timeline_cmds", crate::timeline_cmds::specs),
-    ("video_cmds", crate::video_cmds::specs),
-    ("jobs", crate::jobs::specs),
-    ("wia_cmds", crate::wia_cmds::specs),
-    ("variables_cmds", crate::variables_cmds::specs),
-    ("plugin_cmds", crate::plugin_cmds::specs),
-    ("group_view_cmds", crate::group_view_cmds::specs),
-    ("fx_view_cmds", crate::fx_view_cmds::specs),
-    ("fx_visibility_cmds", crate::fx_visibility_cmds::specs),
-    ("mask_view_cmds", crate::mask_view_cmds::specs),
-    ("layer_mask_props_cmds", crate::layer_mask_props_cmds::specs),
-    ("actions_cmds", crate::actions_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("export_preset_cmds", crate::export_preset_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("render_cmds", crate::render_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("slice_cmds", crate::slice_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("web_cmds", crate::web_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("automate_cmds", crate::automate_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("print_cmds", crate::print_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("installed_profiles", crate::installed_profiles::specs),
+    #[cfg(not(feature = "lite"))] ("layer_nav_cmds", crate::layer_nav_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("frame_cmds", crate::frame_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("migrate_cmds", crate::migrate_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("timeline_cmds", crate::timeline_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("video_cmds", crate::video_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("jobs", crate::jobs::specs),
+    #[cfg(not(feature = "lite"))] ("wia_cmds", crate::wia_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("variables_cmds", crate::variables_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("plugin_cmds", crate::plugin_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("group_view_cmds", crate::group_view_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("fx_view_cmds", crate::fx_view_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("fx_visibility_cmds", crate::fx_visibility_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("mask_view_cmds", crate::mask_view_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("layer_mask_props_cmds", crate::layer_mask_props_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("actions_cmds", crate::actions_cmds::specs),
 ];
 
 /// This crate's command tables, in registry order.
@@ -159,16 +159,19 @@ pub fn register(install: &mut Install) {
 
     // model
     hooks.after_command.push(crate::mask_view_cmds::after_command);
+    #[cfg(not(feature = "lite"))]
     hooks.recorded_steps.push(("layer.duplicate", |s, id, p, pre_selected| {
         Some(crate::artboard_cmds::recorded_duplicate(s, crate::layer_multi_cmds::recorded_step(s, id, p.clone(), pre_selected)))
     }));
     hooks.recorded_step = Some(crate::layer_multi_cmds::recorded_step);
     hooks.before_command.push(crate::float_cmds::before_dispatch);
+    #[cfg(not(feature = "lite"))]
     hooks.admit.push(crate::channel_cmds::admit_quick_mask);
     hooks.admit.push(crate::gradient_fill_cmds::admit_target_locks);
     hooks.recorded_steps.push(("layer.newFillLayer.gradient", |s, id, p, pre_selected| {
         Some(crate::gradient_fill_cmds::recorded_new_layer(s, crate::layer_multi_cmds::recorded_step(s, id, p.clone(), pre_selected)))
     }));
+    #[cfg(not(feature = "lite"))]
     hooks.recorded_steps.push(("edit.checkSpelling", |_, _, p, _| crate::type_spell_cmds::records(p).then(|| crate::type_spell_cmds::recorded_step(p))));
     hooks.prefs_applied.push(|s| crate::transform_cmds::set_budget(u64::from(s.prefs().performance.effective_memory_usage_mb()) << 20));
     // An edited Edit Contents document updates its parent as it closes.
@@ -177,10 +180,14 @@ pub fn register(install: &mut Install) {
     // image
     hooks.redirect.push(crate::filters::repeat_last_filter);
     hooks.check_params.push(|_, id, p| crate::filters::validate_params(id, p));
+    #[cfg(not(feature = "lite"))]
     hooks.run_params.push(crate::filters_ext::journal_shape_path);
+    #[cfg(not(feature = "lite"))]
     hooks.run_params.push(crate::print_cmds::journal_params);
     hooks.after_edit.push(crate::edit_menu_cmds::after_command);
+    #[cfg(not(feature = "lite"))]
     hooks.prefs_applied.push(|s| crate::plugin_cmds::sync_prefs(s));
+    #[cfg(not(feature = "lite"))]
     hooks.document_closing.push(|s, index| {
         if let Some(id) = s.docs.get(index).map(|d| d.doc.id) {
             s.slot_or_default_mut::<SubjectCache>().forget_doc(id);
@@ -188,6 +195,7 @@ pub fn register(install: &mut Install) {
         }
     });
     // Select Subject's and Object Finder's results are keyed by pixels: free them early.
+    #[cfg(not(feature = "lite"))]
     hooks.pixels_edited.push(|s| {
         *s.slot_or_default_mut::<SubjectCache>() = Default::default();
         *s.object_finder_mut() = Default::default();
@@ -196,8 +204,11 @@ pub fn register(install: &mut Install) {
     // files
     hooks.request_params.push(crate::file_cmds::batch_open_params);
     hooks.check_params.push(crate::color_cmds::check_export_working_profile);
+    #[cfg(not(feature = "lite"))]
     hooks.after_command.push(|s, id, _| crate::automate_cmds::after_command(s, id));
+    #[cfg(not(feature = "lite"))]
     hooks.step_recorded.push(crate::actions_cmds::note_step_origin);
+    #[cfg(not(feature = "lite"))]
     hooks.flush_recording.push(crate::actions_cmds::flush_recording);
 
     // store

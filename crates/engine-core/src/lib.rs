@@ -4,6 +4,9 @@
 //! `layer.newAdjustmentLayer.invert`) and JSON parameters. Every frontend goes through the same
 //! [`Session::execute`] entry point: the egui UI, the CLI, the remote-control channel and the MCP
 //! server. This is what makes the UI swappable and the app fully scriptable.
+// Fork (PhotoCull collage): with `lite` the unregistered commands' code stays compiled but unused;
+// the linker drops it. Their dead-code warnings are expected there, not a defect to chase.
+#![cfg_attr(feature = "lite", allow(dead_code, unused_imports))]
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 

@@ -11,21 +11,21 @@ use crate::{Result, Session};
 /// This crate's command tables with their names, in the app's registry order
 /// (`crates/engine/src/install/command_ids.txt`).
 const TABLES: &[Table] = &[
-    ("type_mask_cmds", crate::type_mask_cmds::specs),
-    ("path_edit_cmds", crate::path_edit_cmds::specs),
-    ("smart_svg_cmds", crate::smart_svg_cmds::specs),
-    ("type_area_cmds", crate::type_area_cmds::specs),
-    ("type_styles_cmds", crate::type_styles_cmds::specs),
-    ("type_caret_cmds", crate::type_caret_cmds::specs),
-    ("align_cmds", crate::align_cmds::specs),
-    ("layer_css_cmds", crate::layer_css_cmds::specs),
-    ("layer_svg_cmds", crate::layer_svg_cmds::specs),
-    ("shape_attributes_cmds", crate::shape_attributes_cmds::specs),
-    ("layer_xmp_cmds", crate::layer_xmp_cmds::specs),
-    ("comps_cmds", crate::comps_cmds::specs),
-    ("notes_cmds", crate::notes_cmds::specs),
-    ("trap_cmds", crate::trap_cmds::specs),
-    ("rasterize_style_cmds", crate::rasterize_style_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("type_mask_cmds", crate::type_mask_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("path_edit_cmds", crate::path_edit_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("smart_svg_cmds", crate::smart_svg_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("type_area_cmds", crate::type_area_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("type_styles_cmds", crate::type_styles_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("type_caret_cmds", crate::type_caret_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("align_cmds", crate::align_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("layer_css_cmds", crate::layer_css_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("layer_svg_cmds", crate::layer_svg_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("shape_attributes_cmds", crate::shape_attributes_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("layer_xmp_cmds", crate::layer_xmp_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("comps_cmds", crate::comps_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("notes_cmds", crate::notes_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("trap_cmds", crate::trap_cmds::specs),
+    #[cfg(not(feature = "lite"))] ("rasterize_style_cmds", crate::rasterize_style_cmds::specs),
 ];
 
 /// This crate's command tables.
@@ -36,7 +36,9 @@ pub fn command_tables() -> &'static [Table] {
 /// This crate's pipeline hooks. Its recorded step is looked up by command id, so the order the
 /// engine crates' `register`s run in doesn't change what it does.
 pub fn register(install: &mut Install) {
+    #[cfg_attr(feature = "lite", allow(unused_variables))]
     let hooks = &mut install.hooks;
+    #[cfg(not(feature = "lite"))]
     hooks.recorded_steps.push(("layerComp.apply", |s, _, p, _| Some(crate::comps_cmds::recorded_apply(s, p.clone()))));
 }
 

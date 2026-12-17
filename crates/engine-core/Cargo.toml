@@ -8,6 +8,9 @@ license.workspace = true
 workspace = true
 
 [features]
+# Fork (PhotoCull collage): only the command tables and hooks a collage renderer uses, so the
+# linker can drop the rest. Not additive: never on in the app; photocraft-engine forwards it.
+lite = []
 # Exposes the allocation failpoints (`allocation::fail_next_for_test`) to other engine crates' tests; only dev-dependencies turn it on.
 failpoints = []
 
