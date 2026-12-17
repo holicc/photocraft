@@ -1251,11 +1251,25 @@ pub fn localized_name(english: &str, names: &[(String, Option<String>)]) -> Opti
         let primary = lang.split(['-', '_']).next().unwrap_or(lang);
         primary.eq_ignore_ascii_case("en")
     };
+    // Simplified Chinese first, then other Chinese, then any other non-English name: macOS fonts
+    // such as PingFang SC list their zh-TW name before zh-CN, which put 蘋方-簡 in a Chinese UI.
+    let rank = |lang: &str| {
+        let l = lang.to_ascii_lowercase().replace('_', "-");
+        if l.starts_with("zh-hans") || l == "zh-cn" || l == "zh-sg" {
+            0
+        } else if l == "zh" {
+            1
+        } else if l.starts_with("zh") {
+            2
+        } else {
+            3
+        }
+    };
     names
         .iter()
         .filter(|(name, lang)| lang.as_deref().is_some_and(|l| !l.is_empty() && !is_english(l)) && !name.trim().is_empty() && name != english)
+        .min_by_key(|(_, lang)| rank(lang.as_deref().unwrap_or("")))
         .map(|(name, _)| name.clone())
-        .next()
 }
 
 pub fn is_hidden_family(name: &str) -> bool {
@@ -1388,11 +1402,14 @@ mod tests {
 
     /// Show Font Names in English off: a CJK font's native family name is its menu label.
     #[test]
-    fn localized_name_picks_the_first_non_english_family_name() {
+    fn localized_name_prefers_simplified_chinese_then_the_first_non_english_name() {
         let ms_gothic = names(&[("MS Gothic", Some("en-US")), ("ＭＳ ゴシック", Some("ja-JP"))]);
         assert_eq!(super::localized_name("MS Gothic", &ms_gothic).as_deref(), Some("ＭＳ ゴシック"));
         let yahei = names(&[("Microsoft YaHei", Some("en")), ("微软雅黑", Some("zh-CN")), ("微軟雅黑", Some("zh-TW"))]);
         assert_eq!(super::localized_name("Microsoft YaHei", &yahei).as_deref(), Some("微软雅黑"));
+        // Simplified Chinese wins even when a Traditional name comes first.
+        let pingfang = names(&[("PingFang SC", Some("en")), ("蘋方-簡", Some("zh-TW")), ("苹方-简", Some("zh-CN"))]);
+        assert_eq!(super::localized_name("PingFang SC", &pingfang).as_deref(), Some("苹方-简"));
         // English-only fonts, other English locales, unknown languages and copies of the English
         // name give no localized name.
         assert_eq!(super::localized_name("Arial", &names(&[("Arial", Some("en-US"))])), None);
