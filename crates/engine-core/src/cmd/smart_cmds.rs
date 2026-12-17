@@ -79,7 +79,8 @@ pub fn decode_source(file_name: &str, bytes: &[u8]) -> Result<Document> {
 
 /// Reuse the central format decision made by this render operation.
 fn decode_source_classified(file_name: &str, bytes: &[u8], svg: bool) -> Result<Document> {
-    if svg {
+    // `lite` (the collage renderer) has no SVG contents (`photocraft_io::is_svg_input` is false there).
+    if svg && !cfg!(feature = "lite") {
         // This API has no warning channel. Stack/source caches and contents edits must not
         // turn a partial SVG import into silently complete smart-object contents.
         return photocraft_io::svg::import_svg_bounded_images_strict(file_name, bytes, 24_000_000)

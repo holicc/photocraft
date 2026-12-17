@@ -1139,7 +1139,8 @@ impl Ex<'_> {
     }
 
     fn convert_source(&mut self, contents_id: SmartContentsId, file_name: &str, bytes: &[u8], linked: bool) -> Result<Source, String> {
-        let (name, data, size, dpi, nested) = if photocraft_format::is_pcraft(bytes) {
+        // `lite` (the collage renderer) only embeds JPEG/PNG contents: no .pcraft reader there.
+        let (name, data, size, dpi, nested) = if !cfg!(feature = "lite") && photocraft_format::is_pcraft(bytes) {
             if self.smart.depth >= MAX_NESTING {
                 return Err(format!("smart objects nest more than {MAX_NESTING} deep"));
             }

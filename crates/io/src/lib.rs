@@ -1,3 +1,6 @@
+// `lite` (PhotoCull's collage renderer) compiles every importer and writer but reaches only a few:
+// the rest is dead code there by design.
+#![cfg_attr(feature = "lite", allow(dead_code, unused_imports))]
 //! # photocraft-io
 //!
 //! Import and export between [`photocraft_doc::Document`] and files:
@@ -1147,8 +1150,29 @@ fn route_forced(ext: &str) -> Route {
     }
 }
 
+/// `lite` builds (PhotoCull's collage renderer) only ever place their own JPEG / PNG / PSD
+/// bytes: everything else is refused before any of the other importers is linked in.
+#[cfg(feature = "lite")]
+fn import_stages(
+    name: &str,
+    bytes: &[u8],
+    _as_ext: Option<&str>,
+    ctl: &photocraft_raster::Interrupt,
+    opts: &ImportOptions,
+    damaged: &mut bool,
+) -> Result<ImportResult, IoError> {
+    if is_psd(bytes) {
+        return import_psd(name, ctl, damaged, opts, |want, recover| PsdFile::from_bytes_and_merged_preflight(bytes, want, recover));
+    }
+    match photocraft_codecs::detect(bytes) {
+        Some(photocraft_codecs::Format::Jpeg | photocraft_codecs::Format::Png) => flat::import_flat_with_options(name, bytes, opts, ctl),
+        _ => Err(IoError::Unsupported("this build opens only JPEG, PNG and PSD files".into())),
+    }
+}
+
 /// Dispatches format-specific importers and propagates a structured PSD damage
 /// flag alongside the ordinary best-effort import result.
+#[cfg(not(feature = "lite"))]
 fn import_stages(
     name: &str,
     bytes: &[u8],
@@ -1267,6 +1291,11 @@ pub fn try_import_smart_object_svg(name: &str, bytes: &[u8], max_decoded_pixels:
 /// Valid plain SVG is recognized by its XML content; an otherwise unknown `.svg` is passed to the
 /// SVG parser for a useful malformed-file error, and `.svgz` disambiguates gzip streams.
 pub fn is_svg_input(name: &str, bytes: &[u8]) -> bool {
+    // `lite` opens no SVG (see the lite `import_stages`); skipping the full sniff also keeps
+    // every other format's probe out of the build.
+    if cfg!(feature = "lite") {
+        return false;
+    }
     matches!(photocraft_formats::detect(name, bytes), Some(photocraft_formats::Format::Svg | photocraft_formats::Format::Svgz))
 }
 
@@ -1437,45 +1466,54 @@ fn export_stages_with_renderer(
             "XCF is GIMP's own format and PhotoCraft only opens it; save as .pcraft to keep the layers, or export a flat image".into(),
         ));
     }
-    if ext == "ora" {
-        let mut res = ora::export(doc)?;
-        if let Some(r) = renderer {
-            res.warnings.push("OpenRaster export uses CPU compositor; GPU rendering applies to flat formats".into());
-            res.warnings.extend(r.drain_diagnostics());
+    #[cfg(not(feature = "lite"))]
+    {
+        if ext == "ora" {
+            let mut res = ora::export(doc)?;
+            if let Some(r) = renderer {
+                res.warnings.push("OpenRaster export uses CPU compositor; GPU rendering applies to flat formats".into());
+                res.warnings.extend(r.drain_diagnostics());
+            }
+            return Ok(res.into());
         }
-        return Ok(res.into());
     }
-    if ext == "pdf" {
-        let xmp = if opts.xmp == XmpEmbed::All { doc.metadata.xmp.as_deref() } else { None };
-        let mut res = pdf::export_with_icc(doc, opts.pdf_spot_plates, xmp, opts.encode.embed_icc, ctl)?;
-        if let Some(r) = renderer {
-            res.warnings.push("PDF export uses CPU compositor; GPU rendering applies to flat formats".into());
-            res.warnings.extend(r.drain_diagnostics());
+    #[cfg(not(feature = "lite"))]
+    {
+        if ext == "pdf" {
+            let xmp = if opts.xmp == XmpEmbed::All { doc.metadata.xmp.as_deref() } else { None };
+            let mut res = pdf::export_with_icc(doc, opts.pdf_spot_plates, xmp, opts.encode.embed_icc, ctl)?;
+            if let Some(r) = renderer {
+                res.warnings.push("PDF export uses CPU compositor; GPU rendering applies to flat formats".into());
+                res.warnings.extend(r.drain_diagnostics());
+            }
+            return Ok(res.into());
         }
-        return Ok(res.into());
     }
-    if ext == photocraft_format::EXTENSION {
-        let doc = named_for_file(doc, name_or_ext);
-        let thumbnail = Some(photocraft_compose::thumbnail(doc.as_ref(), 256));
-        ctl.check().map_err(|_| IoError::Cancelled)?;
-        ctl.progress(PCRAFT_THUMBNAIL_DONE);
-        let composite = Some(photocraft_compose::thumbnail(doc.as_ref(), 1024));
-        ctl.check().map_err(|_| IoError::Cancelled)?;
-        ctl.progress(PCRAFT_PREVIEWS_DONE);
-        let mut full_composite = None;
-        if opts.pcraft_full_composite {
-            full_composite = with_span(ctl, PCRAFT_PREVIEWS_DONE, PCRAFT_FULL_COMPOSITE_DONE, |ctl| pcraft_full_composite_with(doc.as_ref(), ctl))?;
+    #[cfg(not(feature = "lite"))]
+    {
+        if ext == photocraft_format::EXTENSION {
+            let doc = named_for_file(doc, name_or_ext);
+            let thumbnail = Some(photocraft_compose::thumbnail(doc.as_ref(), 256));
             ctl.check().map_err(|_| IoError::Cancelled)?;
-            ctl.progress(PCRAFT_FULL_COMPOSITE_DONE);
+            ctl.progress(PCRAFT_THUMBNAIL_DONE);
+            let composite = Some(photocraft_compose::thumbnail(doc.as_ref(), 1024));
+            ctl.check().map_err(|_| IoError::Cancelled)?;
+            ctl.progress(PCRAFT_PREVIEWS_DONE);
+            let mut full_composite = None;
+            if opts.pcraft_full_composite {
+                full_composite = with_span(ctl, PCRAFT_PREVIEWS_DONE, PCRAFT_FULL_COMPOSITE_DONE, |ctl| pcraft_full_composite_with(doc.as_ref(), ctl))?;
+                ctl.check().map_err(|_| IoError::Cancelled)?;
+                ctl.progress(PCRAFT_FULL_COMPOSITE_DONE);
+            }
+            let full_composite_icc = full_composite.as_ref().map(|_| pcraft_full_composite_icc(doc.as_ref()));
+            let preview_icc = Some(std::sync::Arc::new(pcraft_full_composite_icc(doc.as_ref())));
+            let previews = photocraft_format::SaveOptions { thumbnail, composite, preview_icc, full_composite, full_composite_icc };
+            let bytes = match &opts.pcraft_cache {
+                Some(cache) => cache.encode(doc.as_ref(), &previews)?,
+                None => photocraft_format::save_to_bytes(doc.as_ref(), &previews)?,
+            };
+            return Ok(ExportResult { bytes, warnings: Vec::new() }.into());
         }
-        let full_composite_icc = full_composite.as_ref().map(|_| pcraft_full_composite_icc(doc.as_ref()));
-        let preview_icc = Some(std::sync::Arc::new(pcraft_full_composite_icc(doc.as_ref())));
-        let previews = photocraft_format::SaveOptions { thumbnail, composite, preview_icc, full_composite, full_composite_icc };
-        let bytes = match &opts.pcraft_cache {
-            Some(cache) => cache.encode(doc.as_ref(), &previews)?,
-            None => photocraft_format::save_to_bytes(doc.as_ref(), &previews)?,
-        };
-        return Ok(ExportResult { bytes, warnings: Vec::new() }.into());
     }
     if ext == "psd" || ext == "psb" {
         let o = PsdExportOptions {
@@ -1518,16 +1556,21 @@ fn export_stages_with_renderer(
     let format = photocraft_formats::from_extension(&ext)
         .and_then(photocraft_formats::Format::raster_codec)
         .ok_or_else(|| IoError::UnknownFormat(name_or_ext.to_string()))?;
-    if format == photocraft_codecs::Format::Tiff && opts.tiff_layers && tiff_layers::would_write_layers(doc) {
-        if opts.strip_exif {
-            return Err(IoError::Unsupported("EXIF removal requires a flat TIFF output; turn off layers".into()));
+    // `lite` (the collage renderer) writes PSD/PSB and flat JPEG/PNG only: OpenRaster, PDF,
+    // .pcraft and layered TIFF are left out of its build.
+    #[cfg(not(feature = "lite"))]
+    {
+        if format == photocraft_codecs::Format::Tiff && opts.tiff_layers && tiff_layers::would_write_layers(doc) {
+            if opts.strip_exif {
+                return Err(IoError::Unsupported("EXIF removal requires a flat TIFF output; turn off layers".into()));
+            }
+            let mut res = tiff_layers::export_layered(doc, opts, ctl)?;
+            if let Some(r) = renderer {
+                res.warnings.push("TIFF layered export uses CPU compositor; GPU rendering applies to flat formats".into());
+                res.warnings.extend(r.drain_diagnostics());
+            }
+            return Ok(res.into());
         }
-        let mut res = tiff_layers::export_layered(doc, opts, ctl)?;
-        if let Some(r) = renderer {
-            res.warnings.push("TIFF layered export uses CPU compositor; GPU rendering applies to flat formats".into());
-            res.warnings.extend(r.drain_diagnostics());
-        }
-        return Ok(res.into());
     }
     flat::export_flat_with_renderer(doc, format, opts, ctl, renderer).map(EncodedExport::from)
 }

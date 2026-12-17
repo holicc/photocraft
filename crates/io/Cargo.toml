@@ -19,6 +19,10 @@ testgen = []
 # Editable PDF import (experimental): painted paths and embedded-font text become editable
 # layers; unsupported constructs keep the raster page.
 pdf-editable = ["dep:kurbo"]
+# Only what PhotoCull's collage renderer needs: opens JPEG/PNG/PSD and exports PSD/PSB and flat
+# rasters; the other importers and the OpenRaster / PDF / .pcraft / layered TIFF writers are not
+# reached, so the linker leaves them (and their format crates) out.
+lite = []
 
 [dependencies]
 # Photoshop image-resource Pascal names use MacRoman; retaining them must not pass through UTF-8.

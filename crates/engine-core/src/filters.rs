@@ -230,7 +230,9 @@ pub(crate) fn apply_filter_to_surface_in(
     if let Some(kind) = id.strip_prefix("image.adjustments.") {
         return crate::adjust_cmds::adjust_as_filter(kind, params, surf, None);
     }
-    // WebAssembly plug-in smart filters (plugin_cmds).
+    // WebAssembly plug-in smart filters (plugin_cmds). `lite` installs no plug-ins, so the
+    // WebAssembly runtime stays out of its build.
+    #[cfg(not(feature = "lite"))]
     if id == crate::plugin_cmds::RUN {
         return Ok(crate::plugin_cmds::apply_to_surface(id, params, surf, selection, canvas));
     }

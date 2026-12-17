@@ -87,6 +87,12 @@ pub const MAX_INFLATED_BYTES: u64 = 128 << 20;
 pub(crate) const PSD_VECTOR_SVGZ: [u8; 4] = *b"pcVz";
 pub(crate) const PSD_VECTOR_SVGZ_V1: [u8; 4] = 1_u32.to_be_bytes();
 
+/// `lite` (PhotoCull's collage renderer) reads no SVG: refusing it in every entry point keeps
+/// the SVG parser and renderer out of that build.
+fn lite_no_svg() -> IoError {
+    IoError::Unsupported("this build reads no SVG".into())
+}
+
 /// Does this look like an SVG document (plain XML; `.svgz` is recognised by its extension)?
 pub fn is_svg(bytes: &[u8]) -> bool {
     craft_svg::sniff::is_svg(bytes)
@@ -861,12 +867,18 @@ fn canvas(tree: &usvg::Tree, warnings: &mut Vec<String>) -> Canvas {
 
 /// Opens an SVG as a document of shape layers (see the module docs for what is rasterised).
 pub fn import_svg(name: &str, bytes: &[u8]) -> Result<ImportResult, IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     import_svg_with_group_depth(name, bytes, MAX_GROUP_DEPTH)
 }
 
 /// Opens an SVG while rasterising any subtrees deeper than `max_group_depth` into single pixel
 /// layers. The document's hard nesting limit remains [`MAX_GROUP_DEPTH`].
 pub fn import_svg_with_group_depth(name: &str, bytes: &[u8], max_group_depth: usize) -> Result<ImportResult, IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     on_svg_stack(|| import_svg_inner(name, bytes, max_group_depth, None, false))
 }
 
@@ -875,6 +887,9 @@ pub fn import_svg_with_group_depth(name: &str, bytes: &[u8], max_group_depth: us
 /// When the canvas fits but its elements' combined caches would exceed the budget, the whole
 /// drawing becomes one pixel layer, with an explicit editability warning.
 pub fn import_svg_bounded(name: &str, bytes: &[u8], max_cached_pixels: u64) -> Result<ImportResult, IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     on_svg_stack(|| import_svg_inner(name, bytes, MAX_GROUP_DEPTH, Some(max_cached_pixels), false))
 }
 
@@ -887,12 +902,18 @@ pub fn import_svg_bounded(name: &str, bytes: &[u8], max_cached_pixels: u64) -> R
 /// [`import_svg_bounded`] retains its existing independent image/cache limits. An embedded image
 /// it can't read is left out, as on placement.
 pub fn import_svg_bounded_with_work(name: &str, bytes: &[u8], max_work: u64) -> Result<(ImportResult, u64), IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     import_svg_bounded_with_work_mode(name, bytes, max_work, false)
 }
 
 /// [`import_svg_bounded_with_work`] for a stored display preview: an embedded image it can't
 /// read fails it, so only a preview that draws completely stands in for its native source.
 pub fn import_svg_preview_with_work(name: &str, bytes: &[u8], max_work: u64) -> Result<(ImportResult, u64), IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     import_svg_bounded_with_work_mode(name, bytes, max_work, true)
 }
 
@@ -938,6 +959,9 @@ fn import_svg_bounded_with_work_mode(name: &str, bytes: &[u8], max_work: u64, st
 /// use this variant so editing contents or changing Stack Mode fails before excessive caches
 /// are rendered, rather than silently changing the source's layer structure.
 pub fn import_svg_bounded_layers(name: &str, bytes: &[u8], max_cached_pixels: u64) -> Result<ImportResult, IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     on_svg_stack(|| import_svg_inner(name, bytes, MAX_GROUP_DEPTH, Some(max_cached_pixels), true))
 }
 
@@ -946,6 +970,9 @@ pub fn import_svg_bounded_layers(name: &str, bytes: &[u8], max_cached_pixels: u6
 /// `max_decoded_pixels` (capped at 24 MP) in all, nested SVG images get the same budget, and
 /// compressed data inflates to at most 16 MiB.
 pub fn import_svg_bounded_images(name: &str, bytes: &[u8], max_decoded_pixels: u64) -> Result<ImportResult, IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     on_svg_stack(|| import_parsed(name, parse_bounded(bytes, max_decoded_pixels)?, MAX_GROUP_DEPTH, None, false))
 }
 
@@ -953,12 +980,18 @@ pub fn import_svg_bounded_images(name: &str, bytes: &[u8], max_decoded_pixels: u
 /// embedded images and artwork lost during conversion, with the same decode and retained-pixel
 /// budgets as [`import_svg_bounded_images`]. Skipping an optional shape cache preserves the artwork.
 pub fn import_svg_bounded_images_strict(name: &str, bytes: &[u8], max_decoded_pixels: u64) -> Result<ImportResult, IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     import_svg_bounded_images_strict_with_source_limit(name, bytes, max_decoded_pixels, MAX_BOUNDED_SVG_BYTES)
 }
 
 /// For SVGZ recognized by Smart Object source admission. The already inflated
 /// outer XML uses Open's SVGZ allowance. Embedded resources keep their budgets.
 pub(super) fn import_inflated_svgz_bounded_images_strict(name: &str, xml: &[u8], max_decoded_pixels: u64) -> Result<ImportResult, IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     import_svg_bounded_images_strict_with_source_limit(name, xml, max_decoded_pixels, MAX_INFLATED_BYTES)
 }
 
@@ -978,6 +1011,9 @@ fn import_svg_bounded_images_strict_with_source_limit(name: &str, bytes: &[u8], 
 /// pixel does not. A smart object's warp frame needs only these bounds, so an SVG whose editable
 /// layer caches exceed the budget (rejected by [`import_svg_bounded_layers`]) still has one.
 pub fn bounded_canvas_bounds(bytes: &[u8], max_cached_pixels: u64) -> Result<Rect, IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     on_svg_stack(|| {
         let parsed = parse_bounded(bytes, max_cached_pixels)?;
         let cv = canvas(&parsed.tree, &mut Vec::new());
@@ -1137,6 +1173,9 @@ fn complete_raster_tree(parsed: Parsed) -> Result<usvg::Tree, IoError> {
 /// The whole drawing rendered at `scale` (1 = its own size), as a straight-alpha RGBA buffer at
 /// the origin. Smart objects use it to stay sharp at any placement.
 pub fn rasterize(bytes: &[u8], scale: f32) -> Result<photocraft_compose::Buffer, IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     on_svg_stack(|| {
         let tree = complete_raster_tree(parse(bytes)?)?;
         rasterize_tree(&tree, scale)
@@ -1145,6 +1184,9 @@ pub fn rasterize(bytes: &[u8], scale: f32) -> Result<photocraft_compose::Buffer,
 
 /// Render untrusted embedded SVG with intrinsic raster-image and aggregate decode budgets.
 pub fn rasterize_bounded(bytes: &[u8], scale: f32, max_decoded_pixels: u64) -> Result<photocraft_compose::Buffer, IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     rasterize_bounded_mode(bytes, scale, max_decoded_pixels, true).map(|(pixels, _)| pixels)
 }
 
@@ -1152,6 +1194,9 @@ pub fn rasterize_bounded(bytes: &[u8], scale: f32, max_decoded_pixels: u64) -> R
 /// APIs, this preserves the readable drawing and returns a bounded, count-only warning.
 /// Callers must surface the warnings and must not cache these pixels in strict render caches.
 pub fn rasterize_bounded_with_warnings(bytes: &[u8], scale: f32, max_decoded_pixels: u64) -> Result<(photocraft_compose::Buffer, Vec<String>), IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     rasterize_bounded_mode(bytes, scale, max_decoded_pixels, false)
 }
 
@@ -1186,6 +1231,9 @@ fn rasterize_tree(tree: &usvg::Tree, scale: f32) -> Result<photocraft_compose::B
 /// [`MAX_RASTER_PIXELS`] in all: its width, height and straight-alpha RGBA8 pixels. Paste uses it
 /// for a drawing copied as SVG markup.
 pub fn rasterize_rgba8(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), IoError> {
+    if cfg!(feature = "lite") {
+        return Err(lite_no_svg());
+    }
     on_svg_stack(|| {
         let tree = complete_raster_tree(parse(bytes)?)?;
         let cv = canvas(&tree, &mut Vec::new());

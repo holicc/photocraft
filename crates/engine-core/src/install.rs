@@ -61,12 +61,14 @@ const TABLES: &[Table] = &[
     #[cfg(not(feature = "lite"))] ("select_extra_cmds", crate::select_extra_cmds::specs),
     ("extra_cmds", crate::extra_cmds::specs),
     #[cfg(not(feature = "lite"))] ("background_cmds", crate::background_cmds::specs),
-    ("file_cmds", crate::file_cmds::specs),
+    // `lite` places with `file_cmds::place_bytes` directly and never opens or saves a file.
+    #[cfg(not(feature = "lite"))] ("file_cmds", crate::file_cmds::specs),
     #[cfg(not(feature = "lite"))] ("exr_cmds", crate::exr_cmds::specs),
     ("type_extra_cmds", crate::type_extra_cmds::specs),
     #[cfg(not(feature = "lite"))] ("type_spell_cmds", crate::type_spell_cmds::specs),
     ("type_edit_steps", crate::type_edit_steps::specs),
-    ("smart_cmds", crate::smart_cmds::specs),
+    // `lite` only places smart objects (`file_cmds::place_bytes`); their menu commands stay out.
+    #[cfg(not(feature = "lite"))] ("smart_cmds", crate::smart_cmds::specs),
     ("layer_multi_cmds", crate::layer_multi_cmds::specs),
     ("layer_copy_cmds", crate::layer_copy_cmds::specs),
     ("prefs", crate::prefs::specs),
