@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock};
 
 use craft_font_catalog::{Catalog, FontEnv, Limits, Os, Source};
-use craft_font_manager::axes::{FontAxis, NamedInstance, read_axes, read_named_instances};
+use crate::axes::{FontAxis, NamedInstance, read_axes, read_named_instances};
 use parley::FontContext;
 use parley::fontique::{Blob, Collection, CollectionOptions, FontInfoOverride, FontStyle, FontWeight, FontWidth, GenericFamily, SourceCache};
 use photocraft_doc::text::Caps;

@@ -19,7 +19,6 @@ craft-plist = { workspace = true }
 # No `system` feature: fontique's system backend links fontconfig on Linux. The installed fonts
 # come from the craft font Catalog; the bundled fonts are always registered (native + web).
 craft-font-catalog = { workspace = true }
-craft-font-manager = { workspace = true }
 parley = { version = "0.11", default-features = false, features = ["std"] }
 skrifa = "0.47"
 # Decodes the embedded PNG strikes of colour emoji fonts.
